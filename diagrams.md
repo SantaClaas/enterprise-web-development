@@ -6,10 +6,10 @@ Time Track is a time-tracking web application with a SolidJS frontend and a Spri
 
 ```mermaid
 graph TD
-    Browser["Browser\n(SolidJS + TanStack Router/Query)"]
-    Server["Spring Boot Server\n(REST API on :8080)"]
+    Browser["Browser<br/>(SolidJS + TanStack Router/Query)"]
+    Server["Spring Boot Server<br/>(REST API on :8080)"]
     DB["H2 In-Memory Database"]
-    Vite["Vite Dev Server\n(:5173)"]
+    Vite["Vite Dev Server<br/>(:5173)"]
 
     Browser -->|"REST API calls (JSON)"| Server
     Server -->|"HTTP-only JWT cookie"| Browser
@@ -135,18 +135,21 @@ The timer follows a clear lifecycle. When stopped, all start/pause intervals are
 stateDiagram-v2
     [*] --> Idle : no timer exists
 
-    Idle --> Running : POST /timer/start\n(creates timer + first entry)
+    Idle --> Running : POST /timer/start
+    note right of Running : Creates timer + first entry
 
-    Running --> Paused : POST /timer/pause\n(sets pausedAt on current entry)
+    Running --> Paused : POST /timer/pause
+    note right of Paused : Sets pausedAt on current entry
 
-    Paused --> Running : POST /timer/start\n(adds new start entry)
+    Paused --> Running : POST /timer/start
 
-    Paused --> Idle : POST /timer/stop\n(converts entries → times, deletes timer)
+    Paused --> Idle : POST /timer/stop
+    note left of Idle : Converts entries to time records, deletes timer
 
-    Running --> Idle : DELETE /timer\n(discard)
-    Paused --> Idle : DELETE /timer\n(discard)
+    Running --> Idle : DELETE /timer (discard)
+    Paused --> Idle : DELETE /timer (discard)
 
-    Paused --> Paused : DELETE /timer/entries/{id}\n(remove one interval)
+    Paused --> Paused : DELETE /timer/entries/{id}
 ```
 
 ---
@@ -160,13 +163,16 @@ sequenceDiagram
     participant B as Browser
     participant S as Spring Boot Server
 
-    B->>S: POST /api/sign-ins\n Authorization: Basic <base64(user:pass)>
+    B->>S: POST /api/sign-ins
+    Note right of B: Authorization: Basic base64(user:pass)
     S->>S: Verify credentials & generate JWT
-    S-->>B: 200 OK\n Set-Cookie: jwt=...; HttpOnly; SameSite=Strict\n Body: userId
+    S-->>B: 200 OK — body: userId
+    Note left of S: Set-Cookie: jwt=...; HttpOnly; SameSite=Strict
 
     Note over B,S: Subsequent authenticated requests
 
-    B->>S: GET /api/users/{userId}/projects\n Cookie: jwt=...
+    B->>S: GET /api/users/{userId}/projects
+    Note right of B: Cookie: jwt=...
     S->>S: JwtAuthenticationFilter validates token
     S-->>B: 200 OK — project list
 ```
@@ -179,17 +185,17 @@ The client uses TanStack Router with a file-based route tree. Protected routes a
 
 ```mermaid
 graph TD
-    Root["__root\n(layout + navigation)"]
+    Root["__root<br/>(layout + navigation)"]
 
-    Root --> Index["/\n(redirect)"]
+    Root --> Index["/<br/>(redirect)"]
     Root --> SignIn["/sign-in"]
     Root --> SignUp["/sign-up"]
-    Root --> App["/_app\n(auth guard)"]
+    Root --> App["/_app<br/>(auth guard)"]
 
-    App --> Timer["/_app/timer\nActive timer & controls"]
-    App --> Times["/_app/times\nTime entry history"]
-    App --> Projects["/_app/projects\nProject list"]
-    App --> Orgs["/_app/organizations\nOrganization list"]
+    App --> Timer["/_app/timer<br/>Active timer & controls"]
+    App --> Times["/_app/times<br/>Time entry history"]
+    App --> Projects["/_app/projects<br/>Project list"]
+    App --> Orgs["/_app/organizations<br/>Organization list"]
     App --> Settings["/_app/settings"]
 
     Orgs --> OrgNew["/organizations/new"]
