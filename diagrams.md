@@ -167,7 +167,7 @@ sequenceDiagram
     Note right of B: Authorization: Basic base64(user:pass)
     S->>S: Verify credentials & generate JWT
     S-->>B: 200 OK — body: userId
-    Note left of S: Set-Cookie: jwt=...; HttpOnly; SameSite=Strict
+    Note left of S: Set-Cookie: jwt=... (HttpOnly, SameSite=Strict)
 
     Note over B,S: Subsequent authenticated requests
 
